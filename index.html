@@ -74,6 +74,17 @@
   input.cell.filled{background:var(--acc-soft);border-color:rgba(52,211,153,.6);color:#6ee7b7}
   .cell.off{opacity:.35;pointer-events:none}
 
+  /* week banner on the day page */
+  .wkbar{
+    display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 10px;
+    border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;
+  }
+  .wkbar b{color:var(--txt);font-weight:650}
+  .wkbar button{
+    margin-left:auto;flex:none;border:1px solid var(--line);background:var(--card2);
+    color:var(--acc);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;
+  }
+
   .empty{text-align:center;padding:36px 18px;color:var(--muted)}
   .empty h2{color:var(--txt);font-size:16px;margin:0 0 4px}
   .empty p{margin:0 0 14px;font-size:13.5px}
@@ -110,15 +121,61 @@
   .daycfg summary .chev{color:var(--muted);font-size:12px;transition:transform .15s ease;display:inline-block;width:9px;text-align:center}
   .daycfg[open] summary .chev{transform:rotate(90deg)}
   .cfglist{padding:0 9px 9px}
-  .srow{padding:9px 0;border-top:1px solid rgba(36,48,64,.7)}
-  .s-name{width:100%;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:16px;padding:8px 10px;outline:none}
-  .s-name:focus{border-color:var(--acc)}
-  .srow-b{display:flex;align-items:flex-end;gap:7px;margin-top:7px}
-  .mini{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted)}
-  .mini input{width:74px;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:16px;padding:7px 9px;outline:none;text-align:center}
-  .mini input:focus{border-color:var(--acc)}
-  .icon{width:40px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;flex:none}
+  .cfgadd{padding-top:7px}
+  .srow{
+    display:grid;grid-template-columns:minmax(0,1fr) 34px 28px 28px 30px;gap:4px;align-items:center;
+    padding:5px 0;border-top:1px solid rgba(36,48,64,.7);
+  }
+  .srow.head{border-top:0;padding:0 0 3px;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.06em}
+  .srow.head .c{text-align:center}
+  .s-pick{
+    display:flex;align-items:center;gap:4px;min-width:0;height:34px;padding:0 8px;
+    border-radius:9px;border:1px solid var(--line);background:var(--card);
+    color:var(--txt);font-size:13.5px;font-weight:600;text-align:left;
+  }
+  .s-pick:active{background:var(--card2)}
+  .s-pick span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .s-pick span.empty{color:var(--muted);font-weight:500}
+  .s-pick::after{content:'▾';flex:none;color:var(--muted);font-size:9px}
+  .s-sets{
+    display:block;width:100%;height:34px;padding:0;appearance:none;outline:none;
+    border-radius:9px;border:1px solid var(--line);background:var(--card);
+    color:var(--txt);font-size:14px;font-weight:650;text-align:center;
+  }
+  .s-sets:focus{border-color:var(--acc)}
+  .icon{width:100%;height:34px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;line-height:1}
+  .icon:active{background:var(--card2)}
+  .icon:disabled{opacity:.3}
   .icon.danger{color:var(--danger);border-color:rgba(248,113,113,.3)}
+
+  /* exercise picker */
+  .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .sheet-bg{position:absolute;inset:0;background:rgba(2,5,9,.62)}
+  .sheet-panel{
+    position:relative;width:100%;max-width:720px;max-height:78vh;
+    display:flex;flex-direction:column;min-height:0;
+    background:var(--card);border:1px solid var(--line);border-bottom:0;
+    border-radius:16px 16px 0 0;padding:9px 12px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px rgba(0,0,0,.55);
+  }
+  .sheet-panel h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:2px 0 8px;font-weight:650}
+  .sheet-search{
+    width:100%;height:42px;flex:none;padding:0 12px;appearance:none;outline:none;
+    border-radius:11px;border:1px solid var(--line);background:var(--card2);
+    color:var(--txt);font-size:16px;
+  }
+  .sheet-search:focus{border-color:var(--acc)}
+  .sheet-list{margin-top:8px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px}
+  .pick{
+    display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:11px;flex:none;
+    border:1px solid var(--line);background:var(--card2);color:var(--txt);
+    font-size:14px;font-weight:600;text-align:left;
+  }
+  .pick span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick .meta{margin-left:auto;color:var(--muted);font-size:11px;font-weight:500;white-space:nowrap}
+  .pick.on{border-color:var(--acc);background:var(--acc-soft);color:#6ee7b7}
+  .pick.new{border-style:dashed;background:transparent;color:var(--acc)}
+  .pick.none{color:var(--muted);font-weight:500;font-size:13px;border-style:dashed;background:transparent;justify-content:center}
   .btn{display:block;width:100%;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:14.5px;font-weight:600;text-align:center;margin-bottom:7px}
   .btn:last-child{margin-bottom:0}
   .btn.ghost{background:transparent;border-style:dashed;color:var(--muted);font-weight:500}
@@ -161,6 +218,14 @@
   </nav>
 </div>
 <div class="toast" id="toast"></div>
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-bg" data-act="pick-close"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Choose exercise">
+    <h3>Exercise</h3>
+    <input class="sheet-search" id="pickSearch" type="text" placeholder="Search or type a new exercise" autocomplete="off" enterkeyhint="done">
+    <div class="sheet-list" id="pickList"></div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -256,6 +321,10 @@
            ['Squats', 4], ['Leg extensions', 4], ['Abs', 2], ['Elliptical', 1]],
     sun:  [['Calves', 5], ['Forearms', 5], ['Abs', 5], ['Elliptical', 1]]
   };
+  var SEED_DAY = {
+    luni: SEED.pull, marti: SEED.push, miercuri: SEED.mix, joi: SEED.pull,
+    vineri: SEED.push, sambata: SEED.mix, duminica: SEED.sun
+  };
 
   // old Romanian seed names → English
   var NAME_MAP = {
@@ -280,66 +349,126 @@
     'Antebrațe': 'Forearms'
   };
 
-  function mkEx(name, sets, wk) {
-    return { id: uid(), name: name, sets: Math.round(clamp(sets, 1, MAX_SETS)), base: 0, w0: { y: wk.y, w: wk.w }, overrides: {} };
+  // an exercise lives once in state.exercises (shared weight across days);
+  // a day only stores a link to it plus the number of sets
+  function mkCat(name, wk) {
+    return { id: uid(), name: name, base: 0, w0: { y: wk.y, w: wk.w }, overrides: {} };
   }
-  function seedDay(defs, wk) {
-    return defs.map(function (d) { return mkEx(d[0], d[1], wk); });
+  function mkEntry(catId, sets) {
+    return { id: uid(), ex: catId || null, sets: Math.round(clamp(sets, 1, MAX_SETS)) };
   }
   function defaultState() {
     var wk = currentWeek();
-    return {
-      y: wk.y,
-      w: wk.w,
-      auto: true,
-      days: {
-        luni: seedDay(SEED.pull, wk),
-        marti: seedDay(SEED.push, wk),
-        miercuri: seedDay(SEED.mix, wk),
-        joi: seedDay(SEED.pull, wk),
-        vineri: seedDay(SEED.push, wk),
-        sambata: seedDay(SEED.mix, wk),
-        duminica: seedDay(SEED.sun, wk)
-      },
-      logs: {}
+    var st = { y: wk.y, w: wk.w, auto: true, exercises: [], days: {}, logs: {} };
+    function catFor(name) {
+      var key = name.trim().toLowerCase();
+      for (var i = 0; i < st.exercises.length; i++) {
+        if (st.exercises[i].name.trim().toLowerCase() === key) return st.exercises[i];
+      }
+      var c = mkCat(name, wk);
+      st.exercises.push(c);
+      return c;
+    }
+    function seedDay(defs) {
+      return defs.map(function (d) { return mkEntry(catFor(d[0]).id, d[1]); });
+    }
+    st.days = {
+      luni: seedDay(SEED.pull),
+      marti: seedDay(SEED.push),
+      miercuri: seedDay(SEED.mix),
+      joi: seedDay(SEED.pull),
+      vineri: seedDay(SEED.push),
+      sambata: seedDay(SEED.mix),
+      duminica: seedDay(SEED.sun)
     };
+    return st;
   }
 
   function normalize(raw) {
     var src = (raw && typeof raw === 'object') ? raw : {};
     var cur = currentWeek();
-    var seed = defaultState();
     var out = {
       y: clamp(Math.round(num(src.y, cur.y)), 2000, 2100),
       w: 1,
       auto: src.auto !== false,
+      exercises: [],
       days: {},
       logs: {}
     };
     out.w = clamp(Math.round(num(src.w, cur.w)), 1, weeksInYear(out.y));
 
-    DAYS.forEach(function (day) {
-      var list = (src.days && Array.isArray(src.days[day.id])) ? src.days[day.id] : (seed.days[day.id] || []);
-      out.days[day.id] = list.map(function (ex) {
-        ex = ex || {};
-        var ov = {};
-        if (ex.overrides && typeof ex.overrides === 'object') {
-          Object.keys(ex.overrides).forEach(function (k) {
-            var v = num(ex.overrides[k], null);
-            if (v != null && v > 0 && /^\d{4}-\d{1,2}$/.test(k)) ov[k] = v;
-          });
+    var byId = {};
+    var byName = {};
+
+    function weightsOf(ex, defWeek) {
+      var ov = {};
+      if (ex.overrides && typeof ex.overrides === 'object') {
+        Object.keys(ex.overrides).forEach(function (k) {
+          var v = num(ex.overrides[k], null);
+          if (v != null && v > 0 && /^\d{4}-\d{1,2}$/.test(k)) ov[k] = v;
+        });
+      }
+      var w0 = (ex.w0 && num(ex.w0.y, null) != null && num(ex.w0.w, null) != null)
+        ? { y: Math.round(num(ex.w0.y, defWeek.y)), w: Math.round(num(ex.w0.w, defWeek.w)) }
+        : { y: defWeek.y, w: defWeek.w };
+      return { base: Math.max(0, num(ex.base, 0)), w0: w0, overrides: ov };
+    }
+    // the same exercise name keeps a single record: heaviest base, heaviest value per week
+    function absorb(item, w) {
+      if (w.base > item.base) { item.base = w.base; item.w0 = w.w0; }
+      Object.keys(w.overrides).forEach(function (k) {
+        if (!(item.overrides[k] >= w.overrides[k])) item.overrides[k] = w.overrides[k];
+      });
+    }
+    function register(item) {
+      out.exercises.push(item);
+      byId[item.id] = item;
+      var key = item.name.trim().toLowerCase();
+      if (key && !byName[key]) byName[key] = item;
+      return item;
+    }
+    function catFromName(name, w) {
+      var key = name.trim().toLowerCase();
+      var item = key ? byName[key] : null;
+      if (item) { absorb(item, w); return item; }
+      item = { id: uid(), name: name, base: w.base, w0: w.w0, overrides: w.overrides };
+      return register(item);
+    }
+
+    // newer backups carry the exercise catalogue explicitly
+    if (Array.isArray(src.exercises)) {
+      src.exercises.forEach(function (e) {
+        e = e || {};
+        var name = String(e.name == null ? '' : e.name);
+        var w = weightsOf(e, out);
+        var key = name.trim().toLowerCase();
+        var same = key ? byName[key] : null;
+        if (same) {
+          absorb(same, w);
+          if (e.id) byId[String(e.id)] = same;
+          return;
         }
-        var w0 = (ex.w0 && num(ex.w0.y, null) != null && num(ex.w0.w, null) != null)
-          ? { y: Math.round(num(ex.w0.y, out.y)), w: Math.round(num(ex.w0.w, out.w)) }
-          : { y: out.y, w: out.w };
-        var name = String(ex.name == null ? '' : ex.name);
+        var item = { id: e.id ? String(e.id) : uid(), name: name, base: w.base, w0: w.w0, overrides: w.overrides };
+        if (byId[item.id]) item.id = uid();
+        register(item);
+      });
+    }
+
+    DAYS.forEach(function (day) {
+      var saved = (src.days && Array.isArray(src.days[day.id])) ? src.days[day.id] : null;
+      var list = saved || SEED_DAY[day.id];
+      out.days[day.id] = list.map(function (ent) {
+        ent = ent || {};
+        var item = ent.ex ? byId[String(ent.ex)] : null;
+        if (!item) {
+          var rawName = String(ent.name == null ? '' : ent.name);
+          var name = NAME_MAP[rawName] != null ? NAME_MAP[rawName] : rawName;
+          if (name.trim()) item = catFromName(name, weightsOf(ent, out));
+        }
         return {
-          id: ex.id ? String(ex.id) : uid(),
-          name: NAME_MAP[name] || name,
-          sets: Math.round(clamp(num(ex.sets, 3), 1, MAX_SETS)),
-          base: Math.max(0, num(ex.base, 0)),
-          w0: w0,
-          overrides: ov
+          id: ent.id ? String(ent.id) : uid(),
+          ex: item ? item.id : null,
+          sets: Math.round(clamp(num(ent.sets, 3), 1, MAX_SETS))
         };
       });
     });
@@ -374,48 +503,61 @@
   var installPrompt = null;
   function sel() { return { y: state.y, w: state.w }; }
 
-  // when a new week starts the app follows it automatically
-  function syncAutoWeek() {
-    if (!state.auto) return false;
+  // when a new week starts the app follows it automatically; a forced check
+  // (app start) always lands on the current week, so a week browsed earlier
+  // can never keep collecting values by accident
+  var followedWeek = currentWeek();
+  function syncAutoWeek(force) {
     var cur = currentWeek();
-    if (sameWeek(sel(), cur)) return false;
+    if (!sameWeek(cur, followedWeek)) {
+      // a new week began while the app was open → stop pinning the old one
+      followedWeek = cur;
+      state.auto = true;
+    }
+    if (sameWeek(sel(), cur)) {
+      if (!state.auto) { state.auto = true; save(); }
+      return false;
+    }
+    if (!force && !state.auto) return false;
     state.y = cur.y;
     state.w = cur.w;
+    state.auto = true;
     save();
     return true;
   }
 
   /* ---------- values per week ---------- */
   // value of a week: the one set manually, else the latest value from earlier weeks, else the base value
-  function inheritedWeight(ex, wk) {
+  function inheritedWeight(item, wk) {
     var curIdx = weekIndex(wk.y, wk.w);
     var bestIdx = -Infinity;
     var bestVal = null;
-    Object.keys(ex.overrides).forEach(function (k) {
-      var v = Number(ex.overrides[k]);
+    Object.keys(item.overrides).forEach(function (k) {
+      var v = Number(item.overrides[k]);
       if (!(v > 0) || k === isoKey(wk)) return;
       var p = k.split('-');
       var idx = weekIndex(Number(p[0]), Number(p[1]));
       if (idx < curIdx && idx > bestIdx) { bestIdx = idx; bestVal = v; }
     });
     if (bestVal != null) return bestVal;
-    return ex.base > 0 ? ex.base : null;
+    return item.base > 0 ? item.base : null;
   }
-  function weightFor(ex, wk) {
-    var own = ex.overrides[isoKey(wk)];
+  function weightFor(item, wk) {
+    if (!item) return null;
+    var own = item.overrides[isoKey(wk)];
     if (own != null && own > 0) return Number(own);
-    return inheritedWeight(ex, wk);
+    return inheritedWeight(item, wk);
   }
-  function isOverridden(ex, wk) {
-    var own = ex.overrides[isoKey(wk)];
+  function isOverridden(item, wk) {
+    var own = item.overrides[isoKey(wk)];
     return own != null && own > 0;
   }
-  function logKey(dayId, wk, exId) { return dayId + '|' + isoKey(wk) + '|' + exId; }
-  function getLog(dayId, wk, exId) { return state.logs[logKey(dayId, wk, exId)] || []; }
-  function exReps(dayId, wk, ex) {
-    var log = getLog(dayId, wk, ex.id);
+  function logKey(dayId, wk, entryId) { return dayId + '|' + isoKey(wk) + '|' + entryId; }
+  function getLog(dayId, wk, entryId) { return state.logs[logKey(dayId, wk, entryId)] || []; }
+  function exReps(dayId, wk, entry) {
+    var log = getLog(dayId, wk, entry.id);
     var sum = 0;
-    for (var i = 0; i < ex.sets; i++) sum += Number(log[i]) || 0;
+    for (var i = 0; i < entry.sets; i++) sum += Number(log[i]) || 0;
     return sum;
   }
 
@@ -423,10 +565,10 @@
   // execution = completed sets / planned sets
   function dayExecution(dayId, wk) {
     var total = 0, done = 0;
-    (state.days[dayId] || []).forEach(function (ex) {
-      total += ex.sets;
-      var log = getLog(dayId, wk, ex.id);
-      for (var i = 0; i < ex.sets; i++) if ((Number(log[i]) || 0) > 0) done++;
+    (state.days[dayId] || []).forEach(function (entry) {
+      total += entry.sets;
+      var log = getLog(dayId, wk, entry.id);
+      for (var i = 0; i < entry.sets; i++) if ((Number(log[i]) || 0) > 0) done++;
     });
     return total ? (done / total) * 100 : null;
   }
@@ -434,11 +576,12 @@
   function dayMetrics(dayId, wk) {
     var prevWk = prevWeekOf(wk);
     var loads = [], vols = [];
-    (state.days[dayId] || []).forEach(function (ex) {
-      var w1 = weightFor(ex, prevWk), w2 = weightFor(ex, wk);
+    (state.days[dayId] || []).forEach(function (entry) {
+      var item = catItem(entry.ex);
+      var w1 = weightFor(item, prevWk), w2 = weightFor(item, wk);
       var l = (w1 > 0 && w2 > 0) ? pctChange(w2, w1) : null;
       if (l != null) loads.push(l);
-      var r1 = exReps(dayId, prevWk, ex), r2 = exReps(dayId, wk, ex);
+      var r1 = exReps(dayId, prevWk, entry), r2 = exReps(dayId, wk, entry);
       var v = (r1 > 0 && r2 > 0) ? pctChange(r2, r1) : null;
       if (v != null) vols.push(v);
     });
@@ -467,34 +610,37 @@
   }
 
   /* ---------- day page ---------- */
-  function exRow(dayId, ex) {
+  function exRow(dayId, entry) {
     var wk = sel();
     var prevWk = prevWeekOf(wk);
-    var wPrev = weightFor(ex, prevWk);
-    var wCur = weightFor(ex, wk);
-    var logPrev = getLog(dayId, prevWk, ex.id);
-    var logCur = getLog(dayId, wk, ex.id);
+    var item = catItem(entry.ex);
+    var wPrev = weightFor(item, prevWk);
+    var wCur = weightFor(item, wk);
+    var logPrev = getLog(dayId, prevWk, entry.id);
+    var logCur = getLog(dayId, wk, entry.id);
 
     var prevCells = '';
     var curCells = '';
 
     for (var i = 0; i < MAX_SETS; i++) {
-      var off = i >= ex.sets ? ' off' : '';
+      var off = i >= entry.sets ? ' off' : '';
       var pv = Number(logPrev[i]) || 0;
       var cv = Number(logCur[i]) || 0;
       prevCells += '<div class="cell' + off + '" aria-label="Last week, set ' + (i + 1) + '">' + (pv > 0 ? pv : '') + '</div>';
       curCells += '<input class="cell set' + (cv > 0 ? ' filled' : '') + off + '" type="text" inputmode="numeric" ' +
-        'maxlength="3" enterkeyhint="next" autocomplete="off" data-set="' + ex.id + '" data-i="' + i + '" ' +
+        'maxlength="3" enterkeyhint="next" autocomplete="off" data-set="' + entry.id + '" data-i="' + i + '" ' +
         'value="' + (cv > 0 ? cv : '') + '"' + (off ? ' disabled' : '') + ' aria-label="Reps, set ' + (i + 1) + '">';
     }
 
-    return '<div class="ex" data-ex="' + ex.id + '">' +
+    var name = item && item.name ? esc(item.name) : 'Choose exercise';
+    return '<div class="ex" data-ex="' + entry.id + '">' +
       '<div class="ex-head">' +
-        '<div class="ex-name' + (ex.name ? '' : ' empty-name') + '">' + (ex.name ? esc(ex.name) : 'No name') + '</div>' +
+        '<div class="ex-name' + (item && item.name ? '' : ' empty-name') + '">' + name + '</div>' +
         '<div class="wbox prev" aria-label="Last week weight">' + (wPrev == null ? '' : fmt(wPrev)) + '</div>' +
         '<input class="wbox wig" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" ' +
-          'data-w="' + ex.id + '" value="' + (wCur == null ? '' : fmt(wCur)) + '" placeholder="–" aria-label="Weight">' +
-        '<button class="ov' + (isOverridden(ex, wk) ? '' : ' hidden') + '" data-act="reset-ov" data-ex="' + ex.id + '" ' +
+          'data-w="' + entry.id + '" value="' + (wCur == null ? '' : fmt(wCur)) + '" placeholder="–" aria-label="Weight"' +
+          (item ? '' : ' disabled') + '>' +
+        '<button class="ov' + (item && isOverridden(item, wk) ? '' : ' hidden') + '" data-act="reset-ov" data-ex="' + entry.id + '" ' +
           'aria-label="Back to last week value">↺</button>' +
       '</div>' +
       '<div class="row prev">' + prevCells + '</div>' +
@@ -502,30 +648,43 @@
     '</div>';
   }
 
+  // shown on the day page only while a week other than the current one is selected
+  function weekBar() {
+    var cur = currentWeek();
+    if (sameWeek(sel(), cur)) return '';
+    return '<div class="wkbar"><span>Logging into <b>week ' + state.w + '</b></span>' +
+      '<button data-act="week-now">Go to week ' + cur.w + '</button></div>';
+  }
+
   function renderDay(dayId) {
     var list = state.days[dayId] || [];
     if (!list.length) {
-      elMain.innerHTML = '<div class="empty">' +
+      elMain.innerHTML = weekBar() + '<div class="empty">' +
         '<h2>Rest day</h2>' +
         '<p>No exercises here yet.</p>' +
         '<button class="btn" data-act="setari">Add exercises</button>' +
       '</div>';
       return;
     }
-    elMain.innerHTML = list.map(function (ex) { return exRow(dayId, ex); }).join('');
+    elMain.innerHTML = weekBar() + list.map(function (entry) { return exRow(dayId, entry); }).join('');
   }
 
   /* ---------- settings ---------- */
-  function exSettingsRow(day, ex) {
-    return '<div class="srow" data-day="' + day.id + '" data-ex="' + ex.id + '">' +
-      '<input class="s-name" type="text" value="' + esc(ex.name) + '" placeholder="Exercise name" autocomplete="off">' +
-      '<div class="srow-b">' +
-        '<label class="mini"><span>Sets</span>' +
-          '<input class="s-sets" type="text" inputmode="numeric" maxlength="1" value="' + ex.sets + '"></label>' +
-        '<label class="mini"><span>Base · wk ' + ex.w0.w + '</span>' +
-          '<input class="s-base" type="text" inputmode="decimal" autocomplete="off" value="' + (ex.base ? fmt(ex.base) : '') + '" placeholder="–"></label>' +
-        '<button class="icon danger" data-act="del-ex" data-ex="' + ex.id + '" data-day="' + day.id + '" aria-label="Delete exercise">✕</button>' +
-      '</div>' +
+  function exSettingsRow(day, entry) {
+    var list = state.days[day.id] || [];
+    var i = list.indexOf(entry);
+    var item = catItem(entry.ex);
+    var name = item && item.name ? item.name : '';
+    var attrs = ' data-day="' + day.id + '" data-ex="' + entry.id + '"';
+    return '<div class="srow"' + attrs + '>' +
+      '<button class="s-pick" data-act="pick"' + attrs + '>' +
+        '<span' + (name ? '' : ' class="empty"') + '>' + (name ? esc(name) : 'Choose exercise') + '</span></button>' +
+      '<input class="s-sets" type="text" inputmode="numeric" maxlength="1" value="' + entry.sets + '" aria-label="Sets">' +
+      '<button class="icon" data-act="move" data-dir="-1"' + attrs + (i <= 0 ? ' disabled' : '') +
+        ' aria-label="Move up">↑</button>' +
+      '<button class="icon" data-act="move" data-dir="1"' + attrs + (i >= list.length - 1 ? ' disabled' : '') +
+        ' aria-label="Move down">↓</button>' +
+      '<button class="icon danger" data-act="del-ex"' + attrs + ' aria-label="Delete exercise">✕</button>' +
     '</div>';
   }
 
@@ -536,8 +695,9 @@
         '<span class="cnt">' + list.length + (list.length === 1 ? ' exercise' : ' exercises') + '</span>' +
         '<span class="chev">›</span></summary>' +
       '<div class="cfglist">' +
-        list.map(function (ex) { return exSettingsRow(day, ex); }).join('') +
-        '<button class="btn ghost" data-act="add-ex" data-day="' + day.id + '">＋ Add exercise</button>' +
+        '<div class="srow head"><span>Exercise</span><span class="c">Sets</span><span></span><span></span><span></span></div>' +
+        list.map(function (entry) { return exSettingsRow(day, entry); }).join('') +
+        '<div class="cfgadd"><button class="btn ghost" data-act="add-ex" data-day="' + day.id + '">＋ Add exercise</button></div>' +
       '</div>' +
     '</details>';
   }
@@ -599,18 +759,168 @@
     elGear.classList.toggle('active', view.page === 'setari');
   }
 
-  function render() {
+  function render(keepScroll) {
+    var top = elMain.scrollTop;
     if (view.page === 'setari') renderSettings();
     else { view.lastDay = view.page; renderDay(view.page); }
     renderNav();
-    elMain.scrollTop = 0;
+    elMain.scrollTop = keepScroll ? top : 0;
   }
 
-  function findEx(dayId, exId) {
+  function findEntry(dayId, entryId) {
     var list = state.days[dayId] || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === exId) return list[i];
+    for (var i = 0; i < list.length; i++) if (list[i].id === entryId) return list[i];
     return null;
   }
+
+  function catItem(catId) {
+    if (!catId) return null;
+    for (var i = 0; i < state.exercises.length; i++) if (state.exercises[i].id === catId) return state.exercises[i];
+    return null;
+  }
+
+  // exercises are only kept while some day still uses them
+  function pruneCatalog() {
+    var used = {};
+    DAYS.forEach(function (d) {
+      (state.days[d.id] || []).forEach(function (entry) { if (entry.ex) used[entry.ex] = 1; });
+    });
+    state.exercises = state.exercises.filter(function (item) { return used[item.id]; });
+  }
+
+  function findCatByName(name) {
+    var key = String(name == null ? '' : name).trim().toLowerCase();
+    if (!key) return null;
+    for (var i = 0; i < state.exercises.length; i++) {
+      if (state.exercises[i].name.trim().toLowerCase() === key) return state.exercises[i];
+    }
+    return null;
+  }
+
+  /* ---------- exercise picker ---------- */
+  var elSheet = document.getElementById('sheet');
+  var elPickList = document.getElementById('pickList');
+  var elPickSearch = document.getElementById('pickSearch');
+  var picker = null;
+
+  function usageCounts() {
+    var counts = {};
+    DAYS.forEach(function (d) {
+      (state.days[d.id] || []).forEach(function (entry) {
+        if (entry.ex) counts[entry.ex] = (counts[entry.ex] || 0) + 1;
+      });
+    });
+    return counts;
+  }
+
+  function renderPickList() {
+    if (!picker) return;
+    var q = picker.q.trim();
+    var needle = q.toLowerCase();
+    var counts = usageCounts();
+    var entry = findEntry(picker.dayId, picker.entryId);
+
+    var list = state.exercises.filter(function (item) {
+      return item.name && (!needle || item.name.toLowerCase().indexOf(needle) !== -1);
+    }).sort(function (a, b) {
+      var d = (counts[b.id] || 0) - (counts[a.id] || 0);
+      return d || a.name.localeCompare(b.name);
+    });
+
+    var html = list.map(function (item) {
+      var on = entry && entry.ex === item.id;
+      var n = counts[item.id] || 0;
+      return '<button class="pick' + (on ? ' on' : '') + '" data-act="pick-ex" data-ex="' + item.id + '">' +
+        '<span>' + esc(item.name) + '</span>' +
+        '<span class="meta">' + n + (n === 1 ? ' day' : ' days') + '</span></button>';
+    }).join('');
+
+    var exists = list.some(function (item) { return item.name.trim().toLowerCase() === needle; });
+    if (q && !exists) {
+      html = '<button class="pick new" data-act="pick-new">＋ Add "' + esc(q) + '"</button>' + html;
+    }
+    if (!html) html = '<p class="pick none">No exercises yet — type a name to add one.</p>';
+    elPickList.innerHTML = html;
+  }
+
+  function openPicker(dayId, entryId) {
+    picker = { dayId: dayId, entryId: entryId, q: '' };
+    elPickSearch.value = '';
+    elSheet.classList.remove('hidden');
+    renderPickList();
+    elPickSearch.focus();
+  }
+
+  function closePicker() {
+    if (!picker) return;
+    var p = picker;
+    picker = null;
+    elSheet.classList.add('hidden');
+    elPickSearch.blur();
+
+    // an exercise row that never got a name is dropped on cancel
+    var entry = findEntry(p.dayId, p.entryId);
+    if (entry && !entry.ex) {
+      state.days[p.dayId] = state.days[p.dayId].filter(function (x) { return x.id !== entry.id; });
+      pruneCatalog();
+    }
+    save();
+    render(true);
+  }
+
+  function pickExercise(catId) {
+    if (!picker) return;
+    var entry = findEntry(picker.dayId, picker.entryId);
+    var item = catItem(catId);
+    if (!entry || !item) return;
+    var dup = (state.days[picker.dayId] || []).some(function (x) {
+      return x.id !== entry.id && x.ex === catId;
+    });
+    if (dup) { toast('"' + item.name + '" is already in this day'); return; }
+    entry.ex = catId;
+    save();
+    closePicker();
+  }
+
+  function addFromQuery() {
+    if (!picker) return;
+    var name = picker.q.trim();
+    if (!name) return;
+    var item = findCatByName(name);
+    if (!item) {
+      item = mkCat(name, sel());
+      state.exercises.push(item);
+    }
+    picker.q = '';
+    elPickSearch.value = '';
+    pickExercise(item.id);
+  }
+
+  function moveEntry(dayId, entryId, dir) {
+    var list = state.days[dayId] || [];
+    var i = list.indexOf(findEntry(dayId, entryId));
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    var tmp = list[i];
+    list[i] = list[j];
+    list[j] = tmp;
+    save();
+    render(true);
+  }
+
+  elPickSearch.addEventListener('input', function () {
+    if (!picker) return;
+    picker.q = elPickSearch.value;
+    renderPickList();
+  });
+  elPickSearch.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closePicker(); return; }
+    if (e.key !== 'Enter' || !picker) return;
+    e.preventDefault();
+    var match = findCatByName(picker.q);
+    if (match) pickExercise(match.id);
+    else addFromQuery();
+  });
 
   function openSettings() {
     view.page = 'setari';
@@ -675,35 +985,54 @@
       return;
     }
     if (act === 'jump') { editWeek(); return; }
-
-    if (act === 'reset-ov') {
-      var ex = findEx(view.page, btn.dataset.ex);
-      if (ex) delete ex.overrides[isoKey(sel())];
+    if (act === 'week-now') {
+      var cw = currentWeek();
+      state.y = cw.y;
+      state.w = cw.w;
+      state.auto = true;
       save();
       render();
       return;
     }
+
+    if (act === 'reset-ov') {
+      var entry = findEntry(view.page, btn.dataset.ex);
+      var item = entry && catItem(entry.ex);
+      if (item) delete item.overrides[isoKey(sel())];
+      save();
+      render();
+      return;
+    }
+    if (act === 'pick') { openPicker(btn.dataset.day, btn.dataset.ex); return; }
+    if (act === 'pick-ex') { pickExercise(btn.dataset.ex); return; }
+    if (act === 'pick-new') { addFromQuery(); return; }
+    if (act === 'pick-close') { closePicker(); return; }
+    if (act === 'move') {
+      moveEntry(btn.dataset.day, btn.dataset.ex, Number(btn.dataset.dir));
+      return;
+    }
     if (act === 'add-ex') {
       var dayId = btn.dataset.day;
-      var newEx = mkEx('', 3, sel());
-      state.days[dayId].push(newEx);
+      var created = mkEntry(null, 3);
+      state.days[dayId].push(created);
       view.openDay = dayId;
       save();
       render();
-      var input = document.querySelector('.srow[data-ex="' + newEx.id + '"] .s-name');
-      if (input) input.focus();
+      openPicker(dayId, created.id);
       return;
     }
     if (act === 'del-ex') {
       var dId = btn.dataset.day;
       var eId = btn.dataset.ex;
-      var target = findEx(dId, eId);
-      var label = target && target.name ? '"' + target.name + '"' : 'this exercise';
+      var target = findEntry(dId, eId);
+      var targetName = target && catItem(target.ex);
+      var label = targetName && targetName.name ? '"' + targetName.name + '"' : 'this exercise';
       if (!confirm('Delete ' + label + '? Its recorded reps will be lost.')) return;
       state.days[dId] = state.days[dId].filter(function (x) { return x.id !== eId; });
       Object.keys(state.logs).forEach(function (k) {
         if (k.indexOf('|' + eId) !== -1) delete state.logs[k];
       });
+      pruneCatalog();
       save();
       render();
       return;
@@ -725,7 +1054,9 @@
     }
     if (act === 'load-default') {
       if (!confirm('Replace the current program with the default one? Exercises and recorded reps will be lost.')) return;
-      state.days = defaultState().days;
+      var freshDefault = defaultState();
+      state.exercises = freshDefault.exercises;
+      state.days = freshDefault.days;
       state.logs = {};
       save();
       render();
@@ -766,36 +1097,31 @@
     }
 
     if (t.classList.contains('wig')) {
-      var ex = findEx(view.page, t.dataset.w);
-      if (!ex) return;
+      var entry = findEntry(view.page, t.dataset.w);
+      var item = entry && catItem(entry.ex);
+      if (!item) return;
       var wk = sel();
       var val = parseNum(t.value);
       if (val == null) return;
       var k = isoKey(wk);
 
-      if (sameWeek(ex.w0, wk)) {
-        ex.base = val > 0 ? val : 0;
-        delete ex.overrides[k];
+      if (sameWeek(item.w0, wk)) {
+        item.base = val > 0 ? val : 0;
+        delete item.overrides[k];
       } else {
-        var inh = inheritedWeight(ex, wk);
-        if (val <= 0 || (inh != null && Math.abs(val - inh) < 0.0001)) delete ex.overrides[k];
-        else ex.overrides[k] = val;
+        var inh = inheritedWeight(item, wk);
+        if (val <= 0 || (inh != null && Math.abs(val - inh) < 0.0001)) delete item.overrides[k];
+        else item.overrides[k] = val;
       }
       save();
       var ovBtn = t.closest('.ex').querySelector('.ov');
-      if (ovBtn) ovBtn.classList.toggle('hidden', !isOverridden(ex, wk));
+      if (ovBtn) ovBtn.classList.toggle('hidden', !isOverridden(item, wk));
       return;
     }
 
-    if (t.classList.contains('s-name')) {
-      var r1 = t.closest('.srow');
-      var e1 = findEx(r1.dataset.day, r1.dataset.ex);
-      if (e1) { e1.name = t.value; save(); }
-      return;
-    }
     if (t.classList.contains('s-sets')) {
       var r2 = t.closest('.srow');
-      var e2 = findEx(r2.dataset.day, r2.dataset.ex);
+      var e2 = findEntry(r2.dataset.day, r2.dataset.ex);
       var v2 = parseNum(t.value);
       if (e2 && v2 != null) {
         var capped = Math.round(clamp(v2, 1, MAX_SETS));
@@ -805,35 +1131,24 @@
       }
       return;
     }
-    if (t.classList.contains('s-base')) {
-      var r3 = t.closest('.srow');
-      var e3 = findEx(r3.dataset.day, r3.dataset.ex);
-      var v3 = parseNum(t.value);
-      if (e3 && v3 != null) { e3.base = Math.max(0, v3); save(); }
-    }
   });
 
   document.addEventListener('change', function (e) {
     var t = e.target;
 
     if (t.classList.contains('wig')) {
-      var ex = findEx(view.page, t.dataset.w);
-      if (ex) {
-        var w = weightFor(ex, sel());
+      var entry = findEntry(view.page, t.dataset.w);
+      var item = entry && catItem(entry.ex);
+      if (item) {
+        var w = weightFor(item, sel());
         t.value = w == null ? '' : fmt(w);
       }
       return;
     }
-    if (t.classList.contains('s-base')) {
-      var row = t.closest('.srow');
-      var ex1 = findEx(row.dataset.day, row.dataset.ex);
-      t.value = ex1 && ex1.base ? fmt(ex1.base) : '';
-      return;
-    }
     if (t.classList.contains('s-sets')) {
       var row2 = t.closest('.srow');
-      var ex2 = findEx(row2.dataset.day, row2.dataset.ex);
-      if (ex2) t.value = String(ex2.sets);
+      var e2 = findEntry(row2.dataset.day, row2.dataset.ex);
+      if (e2) t.value = String(e2.sets);
       return;
     }
     if (t.id === 'fileInput') {
@@ -914,7 +1229,7 @@
   }
 
   // week rollover: check on open and whenever the app comes back to the foreground
-  syncAutoWeek();
+  syncAutoWeek(true);
   save();
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
