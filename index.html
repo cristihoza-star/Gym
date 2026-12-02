@@ -113,6 +113,57 @@
   .trow .v.down{color:var(--danger)}
   .trow.head .v{color:var(--muted);font-weight:500}
 
+  /* settings tabs */
+  .seg{display:flex;gap:6px;margin-bottom:10px}
+  .segbtn{
+    flex:1;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+    color:var(--muted);font-size:13px;font-weight:650;padding:0;
+  }
+  .segbtn.active{background:var(--card2);border-color:var(--acc);color:var(--acc)}
+
+  /* exercise catalogue */
+  .exc{border:1px solid var(--line);border-radius:11px;background:var(--card2);margin-bottom:7px;overflow:hidden}
+  .exc:last-of-type{margin-bottom:0}
+  .exc summary{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;list-style:none;font-size:14px}
+  .exc summary::-webkit-details-marker{display:none}
+  .exc .ename{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .exc .erec{flex:none;color:var(--acc);font-size:12px;font-weight:650;white-space:nowrap}
+  .exc .euse{flex:none;color:var(--muted);font-size:10px;font-weight:500;text-align:right;max-width:72px;line-height:1.2}
+  .exc-body{padding:0 10px 10px}
+  .fld{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .fld label{flex:none;width:64px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .fld input{
+    flex:1;min-width:0;height:36px;padding:0 10px;border-radius:9px;
+    border:1px solid var(--line);background:var(--card);color:var(--txt);
+    font-size:14px;font-weight:600;outline:none;appearance:none;
+  }
+  .fld input:focus{border-color:var(--acc)}
+  .wlist{margin-top:10px}
+  .wrow{
+    display:grid;grid-template-columns:minmax(0,1fr) 72px 32px;gap:6px;align-items:center;
+    padding:5px 0;border-top:1px solid rgba(36,48,64,.7);font-size:12.5px;
+  }
+  .wrow .wk{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wrow .wk b{color:var(--txt);font-weight:650}
+  .wrow input{
+    width:100%;height:30px;padding:0 6px;border-radius:8px;border:1px solid var(--line);
+    background:var(--card);color:var(--txt);font-size:13px;font-weight:650;text-align:center;outline:none;appearance:none;
+  }
+  .wrow input:focus{border-color:var(--acc)}
+  .wrow .icon{height:30px}
+  .wempty{color:var(--muted);font-size:11.5px;margin:8px 0 0}
+  .wadd{display:grid;grid-template-columns:minmax(0,1fr) 72px 60px;gap:6px;margin-top:9px}
+  .wadd input{
+    height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);color:var(--txt);font-size:13px;text-align:center;outline:none;appearance:none;
+  }
+  .wadd input:focus{border-color:var(--acc)}
+  .wadd button{
+    height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+    color:var(--acc);font-size:12.5px;font-weight:650;padding:0;
+  }
+  .wadd.newrow{grid-template-columns:minmax(0,1fr) 60px;margin:0 0 10px}
+
   .daycfg{border:1px solid var(--line);border-radius:11px;background:var(--card2);margin-bottom:7px;overflow:hidden}
   .daycfg:last-of-type{margin-bottom:0}
   .daycfg summary{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;list-style:none;font-weight:600;font-size:14px}
@@ -499,7 +550,7 @@
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (err) { /* quota */ }
   }
 
-  var view = { page: todayId(), lastDay: todayId(), openDay: todayId() };
+  var view = { page: todayId(), lastDay: todayId(), openDay: todayId(), settingsTab: 'program', openCat: null };
   var installPrompt = null;
   function sel() { return { y: state.y, w: state.w }; }
 
@@ -600,6 +651,14 @@
   var elDays = document.getElementById('days');
   var elGear = document.getElementById('gear');
   var toastTimer = null;
+
+  // keep an expanded exercise open across re-renders
+  elMain.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || !d.classList || !d.classList.contains('exc')) return;
+    if (d.open) view.openCat = d.dataset.cat;
+    else if (view.openCat === d.dataset.cat) view.openCat = null;
+  }, true);
 
   function toast(msg) {
     var el = document.getElementById('toast');
@@ -713,9 +772,107 @@
     '</div>';
   }
 
-  function renderSettings() {
-    elMain.innerHTML =
-      '<section class="card">' +
+  function weekKeyLabel(key) {
+    var p = String(key).split('-');
+    return 'W' + Number(p[1]) + ' · ' + p[0];
+  }
+  function weekKeyIndex(key) {
+    var p = String(key).split('-');
+    return weekIndex(Number(p[0]), Number(p[1]));
+  }
+  // heaviest weight ever recorded for an exercise
+  function catBest(item) {
+    var best = null;
+    function consider(kg, key) {
+      if (kg > 0 && (!best || kg > best.kg)) best = { kg: kg, key: key };
+    }
+    if (item.base > 0) consider(item.base, isoKey(item.w0));
+    Object.keys(item.overrides).forEach(function (k) { consider(Number(item.overrides[k]) || 0, k); });
+    return best;
+  }
+  // all weight entries, newest week first
+  function catWeightRows(item) {
+    var w0Key = isoKey(item.w0);
+    var rows = [];
+    if (item.base > 0) rows.push({ key: w0Key, kg: item.base, base: true });
+    Object.keys(item.overrides).forEach(function (k) {
+      var v = Number(item.overrides[k]);
+      if (v > 0 && !(k === w0Key && item.base > 0)) rows.push({ key: k, kg: v, base: false });
+    });
+    rows.sort(function (a, b) { return weekKeyIndex(b.key) - weekKeyIndex(a.key); });
+    return rows;
+  }
+  function setWeightRecord(item, wk, kg) {
+    var k = isoKey(wk);
+    if (sameWeek(item.w0, wk)) {
+      item.base = kg;
+      delete item.overrides[k];
+    } else {
+      item.overrides[k] = kg;
+    }
+  }
+
+  function exerciseSettingsRow(item, days) {
+    var best = catBest(item);
+    var rows = catWeightRows(item);
+    var id = item.id;
+    return '<details class="exc"' + (view.openCat === id ? ' open' : '') + ' data-cat="' + id + '">' +
+      '<summary>' +
+        '<span class="ename">' + (item.name ? esc(item.name) : 'Unnamed') + '</span>' +
+        (best ? '<span class="erec">★ ' + fmt(best.kg) + ' kg</span>' : '') +
+        '<span class="euse">' + (days ? days + (days === 1 ? ' day' : ' days') : 'not in program') + '</span>' +
+      '</summary>' +
+      '<div class="exc-body">' +
+        '<div class="fld"><label for="nm-' + id + '">Name</label>' +
+          '<input id="nm-' + id + '" class="ex-name-in" type="text" value="' + esc(item.name) + '" ' +
+            'autocomplete="off" data-cat="' + id + '"></div>' +
+        '<div class="fld"><label for="bs-' + id + '">Start kg</label>' +
+          '<input id="bs-' + id + '" class="ex-base" type="text" inputmode="decimal" ' +
+            'value="' + (item.base > 0 ? fmt(item.base) : '') + '" placeholder="–" data-cat="' + id + '"></div>' +
+        '<div class="wlist">' +
+          (rows.length ? rows.map(function (r) {
+            return '<div class="wrow">' +
+              '<span class="wk"><b>' + weekKeyLabel(r.key) + '</b>' + (r.base ? ' · start' : '') + '</span>' +
+              '<input class="wh-val" type="text" inputmode="decimal" value="' + fmt(r.kg) + '" ' +
+                'data-cat="' + id + '" data-wk="' + r.key + '" aria-label="Weight">' +
+              '<button class="icon danger" data-act="del-weight" data-cat="' + id + '" data-wk="' + r.key + '" ' +
+                'aria-label="Delete weight record">✕</button>' +
+            '</div>';
+          }).join('') : '<p class="wempty">No weight records yet.</p>') +
+        '</div>' +
+        '<div class="wadd">' +
+          '<input class="wh-week" type="text" inputmode="numeric" maxlength="2" value="' + state.w + '" ' +
+            'aria-label="Week number">' +
+          '<input class="wh-kg" type="text" inputmode="decimal" placeholder="kg" aria-label="Weight">' +
+          '<button data-act="add-weight" data-cat="' + id + '">Add</button>' +
+        '</div>' +
+        '<button class="btn danger-ghost" style="margin-top:10px" data-act="del-cat" data-cat="' + id + '">' +
+          'Delete exercise &amp; records</button>' +
+      '</div>' +
+    '</details>';
+  }
+
+  function exercisesSettings() {
+    var counts = usageCounts();
+    var list = state.exercises.slice().sort(function (a, b) {
+      return String(a.name).localeCompare(String(b.name));
+    });
+    return '<section class="card">' +
+      '<h2>All exercises</h2>' +
+      '<div class="wadd newrow">' +
+        '<input class="new-ex-name" type="text" placeholder="New exercise name" autocomplete="off">' +
+        '<button data-act="new-ex">Add</button>' +
+      '</div>' +
+      '<p class="hint">Tap a name to edit it. Weight records are stored per exercise and stay here ' +
+        'even after you remove the exercise from the program.</p>' +
+      (list.length
+        ? '<div>' + list.map(function (item) { return exerciseSettingsRow(item, counts[item.id] || 0); }).join('') + '</div>'
+        : '<p class="wempty">No exercises yet.</p>') +
+    '</section>';
+  }
+
+  function programSettings() {
+    return '<section class="card">' +
         '<h2>Week</h2>' +
         '<div class="weekpick">' +
           '<button class="wn-btn" data-act="week" data-d="-1" aria-label="Previous week">‹</button>' +
@@ -749,6 +906,15 @@
       '</section>';
   }
 
+  function renderSettings() {
+    var tab = view.settingsTab === 'exercises' ? 'exercises' : 'program';
+    elMain.innerHTML = '<div class="seg">' +
+        '<button class="segbtn' + (tab === 'program' ? ' active' : '') + '" data-act="st-tab" data-tab="program">Program</button>' +
+        '<button class="segbtn' + (tab === 'exercises' ? ' active' : '') + '" data-act="st-tab" data-tab="exercises">Exercises</button>' +
+      '</div>' +
+      (tab === 'exercises' ? exercisesSettings() : programSettings());
+  }
+
   /* ---------- nav / render ---------- */
   function renderNav() {
     var today = todayId();
@@ -779,15 +945,6 @@
     return null;
   }
 
-  // exercises are only kept while some day still uses them
-  function pruneCatalog() {
-    var used = {};
-    DAYS.forEach(function (d) {
-      (state.days[d.id] || []).forEach(function (entry) { if (entry.ex) used[entry.ex] = 1; });
-    });
-    state.exercises = state.exercises.filter(function (item) { return used[item.id]; });
-  }
-
   function findCatByName(name) {
     var key = String(name == null ? '' : name).trim().toLowerCase();
     if (!key) return null;
@@ -813,6 +970,16 @@
     return counts;
   }
 
+  function createCatalogExercise(name) {
+    var nm = String(name == null ? '' : name).trim();
+    if (!nm) { toast('Enter a name'); return; }
+    if (findCatByName(nm)) { toast('"' + nm + '" already exists'); return; }
+    state.exercises.push(mkCat(nm, sel()));
+    save();
+    render(true);
+    toast('Exercise added');
+  }
+
   function renderPickList() {
     if (!picker) return;
     var q = picker.q.trim();
@@ -832,7 +999,7 @@
       var n = counts[item.id] || 0;
       return '<button class="pick' + (on ? ' on' : '') + '" data-act="pick-ex" data-ex="' + item.id + '">' +
         '<span>' + esc(item.name) + '</span>' +
-        '<span class="meta">' + n + (n === 1 ? ' day' : ' days') + '</span></button>';
+        '<span class="meta">' + (n ? n + (n === 1 ? ' day' : ' days') : 'not in program') + '</span></button>';
     }).join('');
 
     var exists = list.some(function (item) { return item.name.trim().toLowerCase() === needle; });
@@ -862,7 +1029,6 @@
     var entry = findEntry(p.dayId, p.entryId);
     if (entry && !entry.ex) {
       state.days[p.dayId] = state.days[p.dayId].filter(function (x) { return x.id !== entry.id; });
-      pruneCatalog();
     }
     save();
     render(true);
@@ -974,6 +1140,57 @@
 
     if (act === 'day') { view.page = btn.dataset.day; render(); return; }
     if (act === 'setari') { openSettings(); return; }
+    if (act === 'st-tab') {
+      view.settingsTab = btn.dataset.tab === 'exercises' ? 'exercises' : 'program';
+      view.openCat = null;
+      render();
+      return;
+    }
+    if (act === 'new-ex') {
+      var card = btn.closest('.card');
+      var nameIn = card && card.querySelector('.new-ex-name');
+      if (nameIn) createCatalogExercise(nameIn.value);
+      return;
+    }
+    if (act === 'add-weight') {
+      var wcat = catItem(btn.dataset.cat);
+      var wbox = btn.closest('.wadd');
+      if (!wcat || !wbox) return;
+      var wkgIn = wbox.querySelector('.wh-kg');
+      var wweekIn = wbox.querySelector('.wh-week');
+      var wkg = parseNum(wkgIn.value);
+      if (wkg == null || wkg <= 0) { toast('Enter a weight'); wkgIn.focus(); return; }
+      var wn = parseNum(wweekIn.value);
+      if (wn == null) wn = state.w;
+      wn = Math.round(clamp(wn, 1, weeksInYear(state.y)));
+      setWeightRecord(wcat, { y: state.y, w: wn }, wkg);
+      save();
+      render(true);
+      toast('Weight saved');
+      return;
+    }
+    if (act === 'del-weight') {
+      var dcat = catItem(btn.dataset.cat);
+      if (!dcat) return;
+      var dkey = btn.dataset.wk;
+      if (dkey === isoKey(dcat.w0)) dcat.base = 0;
+      delete dcat.overrides[dkey];
+      save();
+      render(true);
+      return;
+    }
+    if (act === 'del-cat') {
+      var rcat = catItem(btn.dataset.cat);
+      if (!rcat) return;
+      if (usageCounts()[rcat.id]) { toast('Remove it from the program first'); return; }
+      if (!confirm('Delete "' + rcat.name + '" and all its weight records? This cannot be undone.')) return;
+      state.exercises = state.exercises.filter(function (x) { return x.id !== rcat.id; });
+      view.openCat = null;
+      save();
+      render();
+      toast('Exercise deleted');
+      return;
+    }
 
     if (act === 'week') {
       var nw = isoFromIndex(weekIndex(state.y, state.w) + Number(btn.dataset.d));
@@ -1027,12 +1244,11 @@
       var target = findEntry(dId, eId);
       var targetName = target && catItem(target.ex);
       var label = targetName && targetName.name ? '"' + targetName.name + '"' : 'this exercise';
-      if (!confirm('Delete ' + label + '? Its recorded reps will be lost.')) return;
+      if (!confirm('Remove ' + label + ' from this day? Its reps are cleared, but its weight records stay in Settings → Exercises.')) return;
       state.days[dId] = state.days[dId].filter(function (x) { return x.id !== eId; });
       Object.keys(state.logs).forEach(function (k) {
-        if (k.indexOf('|' + eId) !== -1) delete state.logs[k];
+        if (k.split('|')[2] === eId) delete state.logs[k];
       });
-      pruneCatalog();
       save();
       render();
       return;
@@ -1053,7 +1269,7 @@
       return;
     }
     if (act === 'load-default') {
-      if (!confirm('Replace the current program with the default one? Exercises and recorded reps will be lost.')) return;
+      if (!confirm('Replace the current program with the default one? Exercises, weight records and recorded reps will be lost.')) return;
       var freshDefault = defaultState();
       state.exercises = freshDefault.exercises;
       state.days = freshDefault.days;
@@ -1072,7 +1288,7 @@
       return;
     }
     if (act === 'reset') {
-      if (!confirm('Reset everything? Exercises, values and all reps will be lost.')) return;
+      if (!confirm('Reset everything? Exercises, weight records and all reps will be lost.')) return;
       state = defaultState();
       save();
       render();
@@ -1131,6 +1347,12 @@
       }
       return;
     }
+
+    if (t.classList.contains('wh-week')) {
+      var dg = t.value.replace(/[^0-9]/g, '').slice(0, 2);
+      if (dg !== t.value) t.value = dg;
+      return;
+    }
   });
 
   document.addEventListener('change', function (e) {
@@ -1151,6 +1373,40 @@
       if (e2) t.value = String(e2.sets);
       return;
     }
+    if (t.classList.contains('ex-name-in')) {
+      var ncat = catItem(t.dataset.cat);
+      if (!ncat) return;
+      var nm = String(t.value == null ? '' : t.value).trim();
+      if (!nm) { t.value = ncat.name; toast('Name cannot be empty'); return; }
+      var same = findCatByName(nm);
+      if (same && same.id !== ncat.id) { t.value = ncat.name; toast('"' + nm + '" already exists'); return; }
+      if (ncat.name !== nm) {
+        ncat.name = nm;
+        save();
+        render(true);
+      }
+      return;
+    }
+    if (t.classList.contains('ex-base')) {
+      var bcat = catItem(t.dataset.cat);
+      if (!bcat) return;
+      var base = parseNum(t.value);
+      bcat.base = (base != null && base > 0) ? base : 0;
+      save();
+      render(true);
+      return;
+    }
+    if (t.classList.contains('wh-val')) {
+      var vcat = catItem(t.dataset.cat);
+      if (!vcat) return;
+      var kg = parseNum(t.value);
+      if (kg == null || kg <= 0) { render(true); return; }
+      var parts = String(t.dataset.wk).split('-');
+      setWeightRecord(vcat, { y: Number(parts[0]), w: Number(parts[1]) }, kg);
+      save();
+      render(true);
+      return;
+    }
     if (t.id === 'fileInput') {
       importFile(t.files && t.files[0]);
       t.value = '';
@@ -1158,7 +1414,19 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('set')) return;
+    if (e.key !== 'Enter' || !e.target.classList) return;
+    if (e.target.classList.contains('new-ex-name')) {
+      e.preventDefault();
+      createCatalogExercise(e.target.value);
+      return;
+    }
+    if (e.target.classList.contains('wh-kg')) {
+      e.preventDefault();
+      var addBtn = e.target.closest('.wadd').querySelector('[data-act="add-weight"]');
+      if (addBtn) addBtn.click();
+      return;
+    }
+    if (!e.target.classList.contains('set')) return;
     e.preventDefault();
     var boxes = Array.prototype.slice.call(document.querySelectorAll('.set:not([disabled])'));
     var next = boxes[boxes.indexOf(e.target) + 1];
