@@ -667,23 +667,6 @@
     return { load: load / DAYS.length, volume: volume / DAYS.length };
   }
 
-  function weekHasData(wk) {
-    var k = isoKey(wk);
-    var mid = '|' + k + '|';
-    var keys = Object.keys(state.logs);
-    for (var i = 0; i < keys.length; i++) {
-      var log = state.logs[keys[i]];
-      if (keys[i].indexOf(mid) === -1 || !Array.isArray(log)) continue;
-      for (var j = 0; j < log.length; j++) if ((Number(log[j]) || 0) > 0) return true;
-    }
-    for (var c = 0; c < state.exercises.length; c++) {
-      var item = state.exercises[c];
-      if (Number(item.overrides[k]) > 0) return true;
-      if (item.base > 0 && sameWeek(item.w0, wk)) return true;
-    }
-    return false;
-  }
-
   function earliestDataWeekIndex() {
     var best = null;
     function considerWk(y, w) {
@@ -719,7 +702,7 @@
     var rows = [];
     for (var idx = start; idx <= lastIdx; idx++) {
       var wk = isoFromIndex(idx);
-      rows.push({ wk: wk, m: weekHasData(wk) ? weekMetrics(wk) : { load: null, volume: null } });
+      rows.push({ wk: wk, m: weekMetrics(wk) });
     }
     return rows;
   }
@@ -727,6 +710,7 @@
   function niceAxis(values) {
     var min = Math.min.apply(null, values.concat([0]));
     var max = Math.max.apply(null, values.concat([0]));
+    if (min === 0 && max === 0) return { lo: 0, hi: 10, step: 2 };
     if (min === max) { min -= 1; max += 1; }
     var raw = (max - min) / 4;
     var step = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
