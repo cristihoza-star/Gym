@@ -656,15 +656,15 @@
   var CHART_MIN_WEEKS = 10;
   var CHART_MAX_WEEKS = 12;
 
-  // weekly load/volume = arithmetic mean of the day values of that week
+  // weekly load/volume = arithmetic mean over all 7 days; days without a value count as 0
   function weekMetrics(wk) {
-    var loads = [], vols = [];
+    var load = 0, volume = 0;
     DAYS.forEach(function (day) {
       var m = dayMetrics(day.id, wk);
-      if (m.load != null) loads.push(m.load);
-      if (m.volume != null) vols.push(m.volume);
+      if (m.load != null) load += m.load;
+      if (m.volume != null) volume += m.volume;
     });
-    return { load: avg(loads), volume: avg(vols) };
+    return { load: load / DAYS.length, volume: volume / DAYS.length };
   }
 
   function weekHasData(wk) {
@@ -817,7 +817,7 @@
       '<h2>Weekly load &amp; volume</h2>' +
       chartBlock('Load', rows, 'load', '#34d399') +
       chartBlock('Volume', rows, 'volume', '#60a5fa') +
-      '<p class="hint">Weekly value = arithmetic mean of the days in that week. The current week is hidden until it is complete.</p>' +
+      '<p class="hint">Weekly value = arithmetic mean over all 7 days (days without data count as 0). The current week is hidden until it is complete.</p>' +
     '</section>';
   }
 
